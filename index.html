@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مكتب نبض</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234b73ee'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='white' font-family='Tahoma'%3E%D9%86%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">ن</div>
+        <div><strong>نبض</strong><span>إدارة المكاتب</span></div>
+      </div>
+
+      <button class="add-button" id="openAddModal">
+        <span>＋</span>
+        إضافة موظف جديد
+      </button>
+
+      <div class="side-group">
+        <label>تغيير الحالة السريع</label>
+        <select id="quickEmployee">
+          <option value="">اختر الموظف</option>
+        </select>
+        <div class="status-buttons">
+          <button data-status="present" title="حاضر">حاضر</button>
+          <button data-status="meeting" title="في اجتماع">اجتماع</button>
+          <button data-status="leave" title="إجازة">إجازة</button>
+        </div>
+      </div>
+
+      <div class="side-footer">
+        <div class="mini-avatar">م</div>
+        <div><strong>محمد أحمد</strong><span>مدير النظام</span></div>
+        <button class="dots" aria-label="المزيد">⋮</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">لوحة المكتب</p>
+          <h1>مرحباً محمد 👋</h1>
+        </div>
+        <div class="clock-card">
+          <span class="clock-icon">◷</span>
+          <div><strong id="liveClock">09:42:18</strong><small id="liveDate">الأحد، 14 ديسمبر</small></div>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="إحصاءات الحضور">
+        <article class="stat-card stat-present">
+          <div class="stat-icon">✓</div>
+          <div><span>الحاضرين الآن</span><strong id="presentCount">0</strong></div>
+        </article>
+        <article class="stat-card stat-leave">
+          <div class="stat-icon">≡</div>
+          <div><span>في إجازة</span><strong id="leaveCount">0</strong></div>
+        </article>
+        <article class="stat-card stat-meeting">
+          <div class="stat-icon">•••</div>
+          <div><span>في اجتماع</span><strong id="meetingCount">0</strong></div>
+        </article>
+      </section>
+
+      <section class="office-map">
+        <div class="map-header">
+          <div><span class="map-dot"></span><strong>مخطط المكتب المباشر</strong></div>
+          <span class="live-label">● مباشر</span>
+        </div>
+        <div class="map-canvas" id="mapCanvas">
+          <div class="reception room" data-room="reception">
+            <span class="room-label">الاستقبال</span>
+            <div class="reception-desk"></div>
+            <div class="sofa"></div>
+          </div>
+
+          <div class="meeting-room room" data-room="meeting">
+            <span class="room-label">غرفة الاجتماعات</span>
+            <div class="meeting-table">
+              <div class="meeting-people" id="meetingPeople"></div>
+            </div>
+          </div>
+
+          <div class="departments" id="departments"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="employeeModal" aria-hidden="true">
+    <article class="modal" role="dialog" aria-modal="true">
+      <button class="close-modal" data-close="employeeModal">×</button>
+      <div class="profile-head">
+        <div class="profile-avatar" id="profileAvatar"></div>
+        <div><h2 id="profileName"></h2><p id="profileDepartment"></p></div>
+        <span class="profile-status" id="profileStatus"></span>
+      </div>
+      <div class="profile-grid">
+        <div><span>الراتب الشهري</span><strong id="profileSalary"></strong></div>
+        <div><span>الحضور هذا الشهر</span><strong id="profileAttendance"></strong></div>
+      </div>
+      <div class="tasks-box">
+        <h3>المهام اليومية</h3>
+        <ul id="profileTasks"></ul>
+      </div>
+      <div class="modal-actions">
+        <button class="leave-button" id="requestLeave">طلب إجازة</button>
+        <button class="primary-button" data-close="employeeModal">تم</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="modal-backdrop" id="addModal" aria-hidden="true">
+    <article class="modal add-modal" role="dialog" aria-modal="true">
+      <button class="close-modal" data-close="addModal">×</button>
+      <h2>إضافة موظف جديد</h2>
+      <form id="addEmployeeForm">
+        <label>اسم الموظف<input name="name" required placeholder="مثال: سارة خالد"></label>
+        <label>القسم
+          <select name="department" required>
+            <option>الموارد البشرية</option><option>المالية</option>
+            <option>العمليات</option><option>خدمة العملاء</option>
+          </select>
+        </label>
+        <label>المكتب
+          <select name="desk" id="deskSelect" required></select>
+        </label>
+        <div class="form-row">
+          <label>الراتب<input name="salary" type="number" min="0" required value="9000"></label>
+          <label>الحضور<input name="attendance" type="number" min="0" max="31" value="22"></label>
+        </div>
+        <button class="primary-button" type="submit">إضافة إلى المكتب</button>
+      </form>
+    </article>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
